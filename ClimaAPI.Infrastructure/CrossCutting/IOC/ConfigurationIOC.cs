@@ -1,5 +1,6 @@
-﻿using Autofac;
-using AutoMapper;
+using Autofac;
+using Mapster;
+using MapsterMapper;
 using ClimaAPI.Application;
 using ClimaAPI.Application.Interfaces;
 using ClimaAPI.Application.Mappers;
@@ -19,18 +20,19 @@ namespace ClimaAPI.Infrastructure.CrossCutting.IOC
             builder.RegisterType<ServiceRegistro>().As<IServiceRegistro>();
             builder.RegisterType<RepositoryCidade>().As<IRepositoryCidade>();
             builder.RegisterType<RepositoryRegistro>().As<IRepositoryRegistro>();
-            builder.Register(ctx => new MapperConfiguration(cfg =>
-            {
-                cfg.AddProfile(new DtoToModelMappingCidade());
-                cfg.AddProfile(new ModelToDtoMappingCidade());
-                cfg.AddProfile(new DtoToModelMappingRegistro());
-                cfg.AddProfile(new ModelToDtoMappingRegistro());
-                cfg.AddProfile(new OpenWeatherToRegistroDto());
-                cfg.AddProfile(new OpenWeatherToRegistro());
-                cfg.AddProfile(new OpenWeatherToCidade());
-            }));
+            builder.Register(ctx => {
+                var cfg = new TypeAdapterConfig();
+                cfg.Apply(new DtoToModelMappingCidade());
+                cfg.Apply(new ModelToDtoMappingCidade());
+                cfg.Apply(new DtoToModelMappingRegistro());
+                cfg.Apply(new ModelToDtoMappingRegistro());
+                cfg.Apply(new OpenWeatherToRegistroDto());
+                cfg.Apply(new OpenWeatherToRegistro());
+                cfg.Apply(new OpenWeatherToCidade());
+                return cfg;
+            }).SingleInstance();
 
-            builder.Register(ctx => ctx.Resolve<MapperConfiguration>().CreateMapper()).As<IMapper>().InstancePerLifetimeScope();
+            builder.Register(ctx => new Mapper(ctx.Resolve<TypeAdapterConfig>())).As<IMapper>().InstancePerLifetimeScope();
         }
     }
 

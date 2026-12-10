@@ -1,22 +1,22 @@
-﻿using System;
-using AutoMapper;
+using System;
+using Mapster;
 using ClimaAPI.Application.Dtos;
 
 namespace ClimaAPI.Application.Mappers
 {
-    public class OpenWeatherToRegistroDto : Profile
+    public class OpenWeatherToRegistroDto : IRegister
     {
-        public OpenWeatherToRegistroDto()
+        public void Register(TypeAdapterConfig config)
         {
-            RegistroDtoMap();
+            RegistroDtoMap(config);
         }
 
-        private void RegistroDtoMap()
+        private static void RegistroDtoMap(TypeAdapterConfig config)
         {
-            CreateMap<OpenWeatherResposta, RegistroDto>()
-                .ForMember(dest => dest.Data, opt => opt.MapFrom(src => DateTime.Now))
-                .ForMember(dest => dest.Temperatura, opt => opt.MapFrom(src => src.Main.Temp))
-                .ForMember(dest => dest.CidadeNome, opt => opt.MapFrom(src => src.Name));
+            config.NewConfig<OpenWeatherResposta, RegistroDto>()
+                .Map(dest => dest.Data, src => DateTime.Now)
+                .Map(dest => dest.Temperatura, src => src.Main.Temp)
+                .Map(dest => dest.CidadeNome, src => src.Name);
         }
     }
 }
