@@ -1,24 +1,24 @@
-﻿using AutoMapper;
+using Mapster;
 using ClimaAPI.Application.Dtos;
 using ClimaAPI.Domain.Entities;
 
 namespace ClimaAPI.Application.Mappers
 {
-    public class ModelToDtoMappingRegistro : Profile
+    public class ModelToDtoMappingRegistro : IRegister
     {
-        public ModelToDtoMappingRegistro()
+        public void Register(TypeAdapterConfig config)
         {
-            RegistroDtoMap();
+            RegistroDtoMap(config);
         }
-        private void RegistroDtoMap()
+        private static void RegistroDtoMap(TypeAdapterConfig config)
         {
-            CreateMap<Registro, RegistroDto>()
-                .ForMember(dest => dest.Temperatura, opt => opt.MapFrom(src => src.Temperatura))
-                .ForMember(dest => dest.Data, opt => opt.MapFrom(src => src.Data))
-                .ForMember(dest => dest.CidadeNome, opt => opt.MapFrom(src => new Cidade
+            config.NewConfig<Registro, RegistroDto>()
+                .Map(dest => dest.Temperatura, src => src.Temperatura)
+                .Map(dest => dest.Data, src => src.Data)
+                .Map(dest => dest.CidadeNome, src => new Cidade
                 {
                     CidadeId = src.CidadeId
-                }));
+                });
         }
     }
 }

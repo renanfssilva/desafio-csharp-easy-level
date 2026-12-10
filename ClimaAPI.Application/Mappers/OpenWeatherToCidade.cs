@@ -1,23 +1,23 @@
-﻿using AutoMapper;
+using Mapster;
 using ClimaAPI.Application.Dtos;
 using ClimaAPI.Domain.Entities;
 
 namespace ClimaAPI.Application.Mappers
 {
-    public class OpenWeatherToCidade : Profile
+    public class OpenWeatherToCidade : IRegister
     {
-        public OpenWeatherToCidade()
+        public void Register(TypeAdapterConfig config)
         {
-            CidadeMap();
+            CidadeMap(config);
         }
 
-        private void CidadeMap()
+        private static void CidadeMap(TypeAdapterConfig config)
         {
-            CreateMap<OpenWeatherResposta, Cidade>()
-                .ForMember(dest => dest.CidadeId, opt => opt.MapFrom(src => src.Id))
-                .ForMember(dest => dest.Nome, opt => opt.MapFrom(src => src.Name))
-                .ForMember(dest => dest.Latitude, opt => opt.MapFrom(src => src.Coord.Lat))
-                .ForMember(dest => dest.Longitude, opt => opt.MapFrom(src => src.Coord.Lon));
+            config.NewConfig<OpenWeatherResposta, Cidade>()
+                .Map(dest => dest.CidadeId, src => src.Id)
+                .Map(dest => dest.Nome, src => src.Name)
+                .Map(dest => dest.Latitude, src => src.Coord.Lat)
+                .Map(dest => dest.Longitude, src => src.Coord.Lon);
         }
     }
 }
